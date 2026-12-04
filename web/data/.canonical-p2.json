@@ -7,23 +7,23 @@
     "heading": null,
     "speed": null,
     "address": "357台灣苗栗縣通霄鎮白東里拱天路8號",
-    "fixTime": "2026-12-03T23:50:12.564Z",
+    "fixTime": "2026-12-04T12:59:10.259Z",
     "source": "path_json"
   },
   "flag": {
     "lat": 25.051593,
     "lng": 121.287416,
     "address": "338台灣桃園市蘆竹區錦中里南崁路一段129號",
-    "fixTime": "2026-12-03T23:49:58.000Z",
+    "fixTime": "2026-12-04T10:33:03.000Z",
     "source": "s_php_g"
   },
   "weather": {
-    "icon": "d07",
-    "temp": 20,
-    "feelsLike": 19,
-    "humidity": 84,
-    "rain": 10,
-    "windText": "偏東風 3",
+    "icon": "n04",
+    "temp": 22,
+    "feelsLike": 23,
+    "humidity": 86,
+    "rain": 0,
+    "windText": "西北風 2",
     "windLevel": null
   },
   "length": 0,
@@ -50,7 +50,7 @@
     "lat": 25.051593,
     "lng": 121.287416,
     "address": "338台灣桃園市蘆竹區錦中里南崁路一段129號",
-    "fixTime": "2026-12-03T23:49:58.000Z",
+    "fixTime": "2026-12-04T10:33:03.000Z",
     "source": "s_php_g"
   },
   "parkedSince": "2026-10-24 21:53:33"
