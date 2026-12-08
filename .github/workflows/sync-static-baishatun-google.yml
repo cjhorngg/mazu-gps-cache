@@ -125,7 +125,9 @@ jobs:
             } : null;
 
             const output = {
+              success: true,
               updatedAt: new Date().toISOString(),
+              data: livestream,
               stations,
               announcements,
               livestream
