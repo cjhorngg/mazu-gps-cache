@@ -1,0 +1,52 @@
+{
+  "updatedAt": "2026-12-08T17:40:31.980Z",
+  "count": 1,
+  "routes": [
+    {
+      "route_id": "2026-d1-out",
+      "day_no": 1,
+      "service_date": "2026-12-08",
+      "route_type": "outbound",
+      "title": "Day 1 去程：大甲鎮瀾宮 → 彰化南瑤宮",
+      "geo_file": "geo/baishatun/2026-d1-out.json",
+      "stops": [
+        {
+          "stop_id": "2026-d1-out-s01",
+          "route_id": "2026-d1-out",
+          "seq": 1,
+          "stop_type": "rest",
+          "name": "停駕點 1",
+          "lat": 24.94599,
+          "lng": 121.37781,
+          "eta": "10:00",
+          "stay": "休息 2 小時",
+          "notes": ""
+        },
+        {
+          "stop_id": "2026-d1-out-s02",
+          "route_id": "2026-d1-out",
+          "seq": 2,
+          "stop_type": "rest",
+          "name": "停駕點 2",
+          "lat": 24.94751,
+          "lng": 121.37442,
+          "eta": "10:01",
+          "stay": "休息 2 小時",
+          "notes": ""
+        },
+        {
+          "stop_id": "2026-d1-out-s03",
+          "route_id": "2026-d1-out",
+          "seq": 3,
+          "stop_type": "rest",
+          "name": "停駕點 3",
+          "lat": 24.94607,
+          "lng": 121.37285,
+          "eta": "10:02",
+          "stay": "休息 2 小時",
+          "notes": ""
+        }
+      ]
+    }
+  ]
+}
