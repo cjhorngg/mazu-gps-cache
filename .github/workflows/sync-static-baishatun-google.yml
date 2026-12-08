@@ -2,7 +2,8 @@ name: Sync Static Baishatun Google Sheets
 
 on:
   schedule:
-    - cron: '*/30 * * * *'
+  # 03:00 Taipei (UTC+8) = 19:00 UTC previous day
+  - cron: '0 18 * * *'
   repository_dispatch:
     types: [static-baishatun-google]
   workflow_dispatch:
