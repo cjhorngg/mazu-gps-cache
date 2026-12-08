@@ -1,0 +1,158 @@
+name: Sync Static P2 Google Sheets
+
+on:
+  schedule:
+  # 03:00 Taipei (UTC+8) = 19:00 UTC previous day
+  - cron: '0 18 * * *'
+  repository_dispatch:
+    types: [static-p2-google]
+  workflow_dispatch:
+
+concurrency:
+  group: sync-static-p2-google
+  cancel-in-progress: true
+
+jobs:
+  sync-static-p2-google:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Cache node_modules
+        uses: actions/cache@v4
+        with:
+          path: node_modules
+          key: googleapis-${{ hashFiles('package-lock.json') }}
+          restore-keys: googleapis-
+
+      - name: Install googleapis
+        run: npm install googleapis
+
+      - name: Fetch static info from Google Sheets
+        env:
+          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+          SHEET_ID: ${{ secrets.SHEET_ID_FLEET_INFO_P2 }}
+        run: |
+          node -e "
+          const { google } = require('googleapis');
+          const fs = require('fs');
+          const path = require('path');
+
+          const creds = JSON.parse(process.env.GOOGLE_SERVICE_ACCOUNT_JSON);
+          const auth = new google.auth.GoogleAuth({
+            credentials: creds,
+            scopes: ['https://www.googleapis.com/auth/spreadsheets.readonly']
+          });
+
+          const sheets = google.sheets({ version: 'v4', auth });
+          const sheetId = (process.env.SHEET_ID || '').trim();
+          const outFile = 'web/data/static-google-p2.json';
+
+          async function readSheet(name) {
+            try {
+              const res = await sheets.spreadsheets.values.get({
+                spreadsheetId: sheetId,
+                range: name + '!A:Z'
+              });
+              const rows = res.data.values || [];
+              if (rows.length < 2) return [];
+              const headers = rows[0].map(h => String(h || '').trim());
+              return rows.slice(1).map(row => {
+                const obj = {};
+                headers.forEach((h, i) => { if (h) obj[h] = row[i] !== undefined ? String(row[i]).trim() : ''; });
+                return obj;
+              });
+            } catch (e) {
+              console.warn('Skip missing/empty sheet:', name, e.message);
+              return [];
+            }
+          }
+
+          (async () => {
+            const rawStations = await readSheet('feeding-stations');
+            const rawAnnouncements = await readSheet('announcements');
+            const rawLivestream = await readSheet('livestream');
+
+            const stations = rawStations
+              .filter(s => s.carPlate || s.carplate || s.name)
+              .map(s => ({
+                carPlate: s.carPlate || s.carplate || '',
+                name: s.name || '',
+                mobile: s.mobile || '',
+                fixTime: s.fixTime || s.fixtime || '',
+                latitude: Number(s.latitude),
+                longitude: Number(s.longitude),
+                coordinateSystem: s.coordinateSystem || s.coordinatesystem || 'wgs84',
+                address: s.address || '',
+                serviceType: s.serviceType || s.servicetype || '',
+                service: s.service || '',
+                startTime: s.startTime || s.starttime || '',
+                endTime: s.endTime || s.endtime || '',
+                notes: s.notes || ''
+              }))
+              .filter(s => Number.isFinite(s.latitude) && Number.isFinite(s.longitude));
+
+            const announcements = rawAnnouncements
+              .filter(a => a.content || a.message)
+              .map((a, idx) => ({
+                id: Number(a.id || idx + 1),
+                content: a.content || a.message || '',
+                priority: Number(a.priority || 1),
+                isActive: String(a.isActive ?? a.active ?? 'TRUE').toUpperCase() !== 'FALSE',
+                createdAt: a.createdAt || a.created_at || '',
+                expireAt: a.expireAt || a.expires || ''
+              }));
+
+            const activeLive = rawLivestream.find(
+              l => (l.url) && String(l.isActive ?? l.active ?? 'TRUE').toUpperCase() !== 'FALSE'
+            ) || rawLivestream[0] || null;
+
+            const livestream = activeLive ? {
+              url: activeLive.url || '',
+              title: activeLive.title || '',
+              isActive: String(activeLive.isActive ?? activeLive.active ?? 'TRUE').toUpperCase() !== 'FALSE',
+              updatedAt: activeLive.updatedAt || activeLive.updated_at || new Date().toISOString()
+            } : null;
+
+            const output = {
+              success: true,
+              updatedAt: new Date().toISOString(),
+              data: livestream,
+              stations,
+              announcements,
+              livestream
+            };
+
+            fs.mkdirSync(path.dirname(outFile), { recursive: true });
+            fs.writeFileSync(outFile, JSON.stringify(output, null, 2));
+            console.log('Wrote', outFile, 'stations:', stations.length, 'announcements:', announcements.length);
+          })().catch(err => { console.error(err); process.exit(1); });
+          "
+
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@https://github.com"
+          git add web/data/static-google-p2.json
+          if git diff --cached --quiet; then
+            echo "No changes"
+            exit 0
+          fi
+          git commit -m "Update static p2 google data"
+          git pull --rebase origin main
+          git push origin main
+
+      - name: Cleanup
+        if: always()
+        run: rm -rf node_modules package-lock.json
