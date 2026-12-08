@@ -1,0 +1,103 @@
+{
+  "success": true,
+  "updatedAt": "2026-12-08T17:41:45.692Z",
+  "data": {
+    "url": "https://www.youtube.com/watch?v=56JS5zpt08M",
+    "title": "2026 丙午年 白沙屯媽祖往北港進香 第二天",
+    "isActive": true,
+    "updatedAt": "2026/4/5 下午 4:05:16"
+  },
+  "stations": [
+    {
+      "carPlate": "ST001",
+      "name": "白沙屯拱天宮補給站",
+      "mobile": "037-12345",
+      "fixTime": "2026-04-01 00:50:03",
+      "latitude": 24.57141,
+      "longitude": 120.70921,
+      "coordinateSystem": "wgs84",
+      "address": "苗栗縣通霄鎮白沙屯",
+      "serviceType": "食物",
+      "service": "水、餅乾、麵包",
+      "startTime": "2026-04-01 08:00:00",
+      "endTime": "2026-04-02 20:00:00",
+      "notes": "24小時開放"
+    },
+    {
+      "carPlate": "ST002",
+      "name": "北港朝天宮補給站",
+      "mobile": "05-123456",
+      "fixTime": "2026-04-01 00:50:03",
+      "latitude": 23.5678,
+      "longitude": 120.3046,
+      "coordinateSystem": "wgs84",
+      "address": "雲林縣北港鎮中山路",
+      "serviceType": "飲水",
+      "service": "礦泉水、運動飲",
+      "startTime": "2026-04-01 06:00:00",
+      "endTime": "2026-04-02 22:00:00",
+      "notes": ""
+    },
+    {
+      "carPlate": "ST003",
+      "name": "大甲鎮瀾宮休息點",
+      "mobile": "04-123456",
+      "fixTime": "2026-04-01 00:50:03",
+      "latitude": 24.3445,
+      "longitude": 120.6223,
+      "coordinateSystem": "wgs84",
+      "address": "台中市大甲區順天路",
+      "serviceType": "休息",
+      "service": "座椅、遮陽棚",
+      "startTime": "2026-04-01 00:00:00",
+      "endTime": "2026-04-02 23:59:00",
+      "notes": "24小時開放"
+    },
+    {
+      "carPlate": "ST004",
+      "name": "彰化南瑤宮廁所",
+      "mobile": "04-654321",
+      "fixTime": "2026-04-01 00:50:03",
+      "latitude": 24.0712,
+      "longitude": 120.5394,
+      "coordinateSystem": "wgs84",
+      "address": "彰化縣彰化市南瑤路",
+      "serviceType": "廁所",
+      "service": "流動廁所",
+      "startTime": "2026-04-01 00:00:00",
+      "endTime": "2026-04-02 23:59:00",
+      "notes": ""
+    },
+    {
+      "carPlate": "ST005",
+      "name": "西螺醫療站",
+      "mobile": "05-654321",
+      "fixTime": "2026-04-01 00:50:03",
+      "latitude": 23.8012,
+      "longitude": 120.4631,
+      "coordinateSystem": "wgs84",
+      "address": "雲林縣西螺鎮",
+      "serviceType": "醫療",
+      "service": "急救站、醫護人",
+      "startTime": "2026-04-15 03:00:00",
+      "endTime": "2026-04-16 10:00:00",
+      "notes": "量血壓"
+    }
+  ],
+  "announcements": [
+    {
+      "id": 1,
+      "content": "08:00 - 10:00 測試中 : 媽祖已駐駕北港朝天宮，預計停留至明日清晨",
+      "priority": 5,
+      "isActive": true,
+      "createdAt": "2026/4/3 下午 10:44:57",
+      "expireAt": ""
+    }
+  ],
+  "livestream": {
+    "url": "https://www.youtube.com/watch?v=56JS5zpt08M",
+    "title": "2026 丙午年 白沙屯媽祖往北港進香 第二天",
+    "isActive": true,
+    "updatedAt": "2026/4/5 下午 4:05:16"
+  }
+}
