@@ -1,11 +1,11 @@
 {
-  "updatedAt": "2026-12-08T14:53:11.884Z",
+  "updatedAt": "2026-12-08T14:56:21.476Z",
   "count": 1,
   "routes": [
     {
       "route_id": "2026-d1-out",
       "day_no": 1,
-      "service_date": "2026-04-08",
+      "service_date": "2026-12-08",
       "route_type": "outbound",
       "title": "Day 1 去程：大甲鎮瀾宮 → 彰化南瑤宮",
       "geo_file": "geo/baishatun/2026-d1-out.json",
