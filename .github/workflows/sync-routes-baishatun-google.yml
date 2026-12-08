@@ -2,7 +2,8 @@ name: Sync Routes Baishatun Google Sheets
 
 on:
   schedule:
-    - cron: '*/30 * * * *'
+  # 03:00 Taipei (UTC+8) = 19:00 UTC previous day
+  - cron: '0 19 * * *'
   repository_dispatch:
     types: [routes-baishatun-google]
   workflow_dispatch:
