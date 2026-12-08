@@ -1,0 +1,20 @@
+{
+  "updatedAt": "2026-12-08T03:13:23.158Z",
+  "stations": [],
+  "announcements": [
+    {
+      "id": 1,
+      "content": "08:00 - 10:00 測試中 : 媽祖已駐駕北港朝天宮，預計停留至明日清晨",
+      "priority": 5,
+      "isActive": true,
+      "createdAt": "2026/4/3 下午 10:44:57",
+      "expireAt": ""
+    }
+  ],
+  "livestream": {
+    "url": "https://www.youtube.com/watch?v=56JS5zpt08M",
+    "title": "2026 丙午年 白沙屯媽祖往北港進香 第二天",
+    "isActive": true,
+    "updatedAt": "2026/4/5 下午 4:05:16"
+  }
+}
