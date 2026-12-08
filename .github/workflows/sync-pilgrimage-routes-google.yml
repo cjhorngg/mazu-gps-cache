@@ -1,0 +1,142 @@
+name: Sync Pilgrimage Routes Google Sheets
+
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  repository_dispatch:
+    types: [pilgrimage-routes-google]
+  workflow_dispatch:
+
+concurrency:
+  group: sync-pilgrimage-routes-google
+  cancel-in-progress: true
+
+jobs:
+  sync-pilgrimage-routes-google:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Cache node_modules
+        uses: actions/cache@v4
+        with:
+          path: node_modules
+          key: googleapis-${{ hashFiles('package-lock.json') }}
+          restore-keys: googleapis-
+
+      - name: Install googleapis
+        run: npm install googleapis
+
+      - name: Fetch routes and stops from Google Sheets
+        env:
+          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+          SHEET_ID: ${{ github.event.client_payload.sheetId || secrets.SHEET_ID_PILGRIMAGE }}
+          TARGET_PATH: ${{ github.event.client_payload.targetPath || 'web/data/routes-stops-google-baishatun.json' }}
+        run: |
+          node -e "
+          const { google } = require('googleapis');
+          const fs = require('fs');
+          const path = require('path');
+
+          const creds = JSON.parse(process.env.GOOGLE_SERVICE_ACCOUNT_JSON);
+          const auth = new google.auth.GoogleAuth({
+            credentials: creds,
+            scopes: ['https://googleapis.com']
+          });
+
+          const sheets = google.sheets({ version: 'v4', auth });
+          const sheetId = process.env.SHEET_ID;
+          const outFile = (process.env.TARGET_PATH || 'web/data/routes-stops-google-baishatun.json').trim();
+
+          async function readSheet(name) {
+            const res = await sheets.spreadsheets.values.get({
+              spreadsheetId: sheetId,
+              range: name + '!A:Z'
+            });
+            const rows = res.data.values || [];
+            if (rows.length < 2) return [];
+            const headers = rows[0].map(h => String(h || '').trim());
+            return rows.slice(1).map(row => {
+              const obj = {};
+              headers.forEach((h, i) => { if (h) obj[h] = row[i] !== undefined ? String(row[i]).trim() : ''; });
+              return obj;
+            });
+          }
+
+          (async () => {
+            const rawRoutes = await readSheet('routes');
+            const rawStops = await readSheet('stops');
+
+            const stops = rawStops
+              .filter(s => s.stop_id && s.route_id)
+              .map(s => ({
+                stop_id: s.stop_id,
+                route_id: s.route_id,
+                seq: Number(s.seq || 1),
+                stop_type: s.stop_type || 'rest',
+                name: s.name || '',
+                lat: Number(s.lat),
+                lng: Number(s.lng),
+                eta: String(s.eta || '').replace(/^'/, ''),
+                stay: s.stay || '',
+                notes: s.notes || ''
+              }))
+              .filter(s => Number.isFinite(s.lat) && Number.isFinite(s.lng));
+
+            const routes = rawRoutes
+              .filter(r => r.route_id && String(r.is_active || 'TRUE').toUpperCase() !== 'FALSE')
+              .map(r => {
+                const routeId = r.route_id;
+                return {
+                  route_id: routeId,
+                  day_no: Number(r.day_no || 1),
+                  service_date: String(r.service_date || '').replace(/^'/, ''),
+                  route_type: r.route_type || 'outbound',
+                  title: r.title || '',
+                  geo_file: String(r.geo_file || ('geo/' + routeId + '.json')).trim(),
+                  stops: stops
+                    .filter(s => s.route_id === routeId)
+                    .sort((a, b) => a.seq - b.seq)
+                };
+              })
+              .sort((a, b) => a.day_no - b.day_no || a.service_date.localeCompare(b.service_date));
+
+            const output = {
+              updatedAt: new Date().toISOString(),
+              count: routes.length,
+              routes
+            };
+
+            fs.mkdirSync(path.dirname(outFile), { recursive: true });
+            fs.writeFileSync(outFile, JSON.stringify(output, null, 2));
+            console.log('Wrote', outFile, 'with', routes.length, 'routes');
+          })().catch(err => { console.error(err); process.exit(1); });
+          "
+
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@https://github.com"
+          git add web/data/routes-stops-google-*.json
+          if git diff --cached --quiet; then
+            echo "No changes"
+            exit 0
+          fi
+          git commit -m "Update pilgrimage routes google data"
+          git pull --rebase origin main
+          git push origin main
+
+      - name: Cleanup
+        if: always()
+        run: rm -rf node_modules package-lock.json
