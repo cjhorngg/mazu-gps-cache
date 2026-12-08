@@ -1,14 +1,14 @@
-name: Sync Pilgrimage Routes Google Sheets
+name: Sync Routes Baishatun Google Sheets
 
 on:
   schedule:
     - cron: '*/30 * * * *'
   repository_dispatch:
-    types: [pilgrimage-routes-google]
+    types: [routes-baishatun-google]
   workflow_dispatch:
 
 concurrency:
-  group: sync-pilgrimage-routes-google
+  group: sync-routes-baishatun-google
   cancel-in-progress: true
 
 jobs:
