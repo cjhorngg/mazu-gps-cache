@@ -12,7 +12,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  sync-pilgrimage-routes-google:
+  sync-routes-baishatun-google:
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -41,8 +41,7 @@ jobs:
       - name: Fetch routes and stops from Google Sheets
         env:
           GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
-          SHEET_ID: ${{ github.event.client_payload.sheetId || secrets.SHEET_ID_PILGRIMAGE }}
-          TARGET_PATH: ${{ github.event.client_payload.targetPath || 'web/data/routes-stops-google-baishatun.json' }}
+          SHEET_ID: ${{ secrets.SHEET_ID_FLEET_INFO_BAISHATUN }}
         run: |
           node -e "
           const { google } = require('googleapis');
@@ -56,8 +55,10 @@ jobs:
           });
 
           const sheets = google.sheets({ version: 'v4', auth });
-          const sheetId = process.env.SHEET_ID;
-          const outFile = (process.env.TARGET_PATH || 'web/data/routes-stops-google-baishatun.json').trim();
+          const sheetId = (process.env.SHEET_ID || '').trim();
+          const outFile = 'web/data/routes-stops-google-baishatun.json';
+
+          console.log('Service account:', creds.client_email, 'Sheet ID length:', sheetId.length);
 
           async function readSheet(name) {
             const res = await sheets.spreadsheets.values.get({
@@ -127,13 +128,13 @@ jobs:
       - name: Commit and push
         run: |
           git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@https://github.com"
-          git add web/data/routes-stops-google-*.json
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add web/data/routes-stops-google-baishatun.json
           if git diff --cached --quiet; then
             echo "No changes"
             exit 0
           fi
-          git commit -m "Update pilgrimage routes google data"
+          git commit -m "Update routes baishatun google data"
           git pull --rebase origin main
           git push origin main
 
