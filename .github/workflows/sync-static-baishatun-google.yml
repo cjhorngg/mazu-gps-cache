@@ -79,7 +79,7 @@ jobs:
           }
 
           (async () => {
-            const rawStations = await readSheet('stations');
+            const rawStations = await readSheet('feeding-stations');
             const rawAnnouncements = await readSheet('announcements');
             const rawLivestream = await readSheet('livestream');
 
