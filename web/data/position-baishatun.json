@@ -1,46 +1,36 @@
 {
+  "schemaVersion": 1,
   "status": "success",
-  "source": "traccar",
-  "updateTime": "2026-11-09 15:56:27",
+  "source": "traccar_baishatun",
+  "updateTime": "2026-12-09T15:48:57.372Z",
   "timezone": "Asia/Taipei",
   "mazu": {
-    "lat": 24.9436405,
-    "lng": 121.3740817,
+    "lat": 24.9435083,
+    "lng": 121.3740974,
     "heading": 0,
     "speed": 0,
-    "address": "237台灣新北市三峽區龍恩里大學路143號",
-    "timestamp": "20261026210722",
-    "fixTime": "2026-10-26 21:07:22",
-    "fixTimeIso": "2026-10-26T13:07:22.000Z",
-    "source": "traccar"
+    "address": "237台灣新北市三峽區大學路131之3號十一樓號",
+    "fixTime": "2026-12-09T14:59:59.000Z",
+    "source": "traccar_baishatun"
+  },
+  "flag": {
+    "lat": 24.9430412,
+    "lng": 121.3741943,
+    "address": null,
+    "fixTime": "2026-04-11T09:13:18.825Z"
   },
   "weather": {
-    "temp": 19.4,
+    "temp": 21.7,
     "rain": 0,
-    "windLevel": 0.9,
+    "windLevel": 2,
     "windText": null,
     "feelsLike": null,
     "humidity": null,
     "icon": null,
     "station": "三峽",
-    "updated": "2026-11-09 15:54:53"
+    "updated": "2026-12-09 23:34:56"
   },
-  "sources": {
-    "mazu": "traccar",
-    "address": "geocoder",
-    "weather": "cwb",
-    "flag": "traccar"
-  },
-  "leadingFlag": {
-    "lat": 24.9430412,
-    "lng": 121.3741943,
-    "address": "237台灣新北市三峽區龍恩里國際一街20號"
-  },
-  "flag": {
-    "lat": 24.9430412,
-    "lng": 121.3741943,
-    "address": "237台灣新北市三峽區龍恩里國際一街20號"
-  },
-  "parkedSince": "2026-10-27 17:01:08",
+  "additionalInfo": null,
+  "parkedSince": "2026-12-09T15:12:35.189Z",
   "stale": true
 }
