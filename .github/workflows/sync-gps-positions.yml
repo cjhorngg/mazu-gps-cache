@@ -1,0 +1,120 @@
+name: Sync GPS Positions
+
+on:
+  schedule:
+    - cron: '0 0 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-gps-positions
+  cancel-in-progress: false
+
+jobs:
+  sync-gps:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Fetch unified positions from GAS
+        id: fetch
+        env:
+          GAS_POSITIONS_EXEC_URL: ${{ secrets.GAS_POSITIONS_EXEC_URL }}
+          WEB_APP_SECRET: ${{ secrets.WEB_APP_SECRET }}
+        run: |
+          set -euo pipefail
+
+          if [ -z "$GAS_POSITIONS_EXEC_URL" ] || [ -z "$WEB_APP_SECRET" ]; then
+            echo "::error::Missing GAS_POSITIONS_EXEC_URL or WEB_APP_SECRET secret"
+            exit 1
+          fi
+
+          for i in 1 2 3; do
+            echo "Attempt $i..."
+            HTTP_CODE=$(curl -sSLG --max-time 30 \
+              --data-urlencode "action=buildPositions" \
+              --data-urlencode "key=${WEB_APP_SECRET}" \
+              --data-urlencode "sheetId=1fE4x5KEY-KlBw_nhG4VUY8kIsQ0Sva5WRmj00RwQtBw" \
+              -o /tmp/resp.json -w '%{http_code}' \
+              "$GAS_POSITIONS_EXEC_URL" || echo "000")
+            echo "HTTP $HTTP_CODE"
+            if [ "$HTTP_CODE" = "200" ] && head -c 1 /tmp/resp.json | grep -q '{'; then
+              break
+            fi
+            sleep $((i * 5))
+          done
+
+          if [ ! -s /tmp/resp.json ] || grep -qi '<html' /tmp/resp.json || ! jq -e . /tmp/resp.json > /dev/null 2>&1; then
+            echo "::error::Invalid or HTML response from GAS"
+            head -c 500 /tmp/resp.json || true
+            exit 1
+          fi
+
+          if [ "$(jq -r '.status // ""' /tmp/resp.json)" = "forbidden" ]; then
+            echo "::error::GAS rejected key (check WEB_APP_SECRET in repo secrets vs Script Properties)"
+            exit 1
+          fi
+
+          if ! jq -e '.results | type == "array"' /tmp/resp.json > /dev/null; then
+            echo "::error::Missing .results array"
+            cat /tmp/resp.json
+            exit 1
+          fi
+
+          CHANGED_PATHS=()
+          while IFS= read -r item; do
+            OUT_PATH=$(jq -r '.outputPath // ""' <<< "$item")
+            if [[ ! "$OUT_PATH" =~ ^web/data/[A-Za-z0-9._/-]+\.json$ ]] || [[ "$OUT_PATH" == *".."* ]]; then
+              echo "::warning::Skipping unsafe outputPath: $OUT_PATH"
+              continue
+            fi
+            mkdir -p "$(dirname "$OUT_PATH")"
+            jq '.payload' <<< "$item" > "$OUT_PATH"
+            CHANGED_PATHS+=("$OUT_PATH")
+          done < <(jq -c '.results[] | select(.publish == true and .payload != null)' /tmp/resp.json)
+
+          echo "count=${#CHANGED_PATHS[@]}" >> "$GITHUB_OUTPUT"
+          printf '%s\n' "${CHANGED_PATHS[@]}" > /tmp/changed_paths.txt
+          echo "Published files: ${#CHANGED_PATHS[@]}"
+
+      - name: Commit, push, and purge changed paths
+        if: steps.fetch.outputs.count != '0'
+        run: |
+          set -euo pipefail
+
+          mapfile -t PATHS < /tmp/changed_paths.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@https://github.com"
+          git add -- "${PATHS[@]}"
+
+          if git diff --cached --quiet; then
+            echo "No git diff to commit"
+            exit 0
+          fi
+
+          git commit -m "Sync GPS positions [skip ci]"
+
+          PUSHED=0
+          for attempt in 1 2 3; do
+            echo "Push attempt $attempt..."
+            if git push origin main; then
+              PUSHED=1
+              break
+            fi
+            git pull --rebase origin main || true
+            sleep $((attempt * 3))
+          done
+
+          if [ "$PUSHED" -ne 1 ]; then
+            echo "::error::Push failed after 3 attempts"
+            exit 1
+          fi
+
+          PURGE_HOST="purge.jsdelivr.net"
+          for p in "${PATHS[@]}"; do
+            curl -sS --max-time 10 "https://${PURGE_HOST}/gh/${GITHUB_REPOSITORY}@main/${p}" > /dev/null || true
+          done
