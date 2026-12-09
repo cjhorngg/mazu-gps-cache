@@ -65,6 +65,8 @@ jobs:
             exit 1
           fi
 
+          jq -r '.results[] | "\(.source): publish=\(.publish) out=\(.outputPath // "-") reason=\(.reason // "ok/resting") parkedSince=\(.payload.parkedSince // "-")"' /tmp/resp.json
+
           CHANGED_PATHS=()
           while IFS= read -r item; do
             OUT_PATH=$(jq -r '.outputPath // ""' <<< "$item")
