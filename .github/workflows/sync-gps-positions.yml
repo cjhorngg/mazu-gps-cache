@@ -35,15 +35,21 @@ jobs:
 
           for i in 1 2 3; do
             echo "Attempt $i..."
-            HTTP_CODE=$(curl -sSLG --max-time 30 \
+            rm -f /tmp/resp.json
+            CURL_RC=0
+            HTTP_CODE=$(curl -sSLG --max-time 70 \
               --data-urlencode "action=buildPositions" \
               --data-urlencode "key=${WEB_APP_SECRET}" \
               --data-urlencode "sheetId=1fE4x5KEY-KlBw_nhG4VUY8kIsQ0Sva5WRmj00RwQtBw" \
               -o /tmp/resp.json -w '%{http_code}' \
-              "$GAS_POSITIONS_EXEC_URL" || echo "000")
-            echo "HTTP $HTTP_CODE"
-            if [ "$HTTP_CODE" = "200" ] && head -c 1 /tmp/resp.json | grep -q '{'; then
+              "$GAS_POSITIONS_EXEC_URL") || CURL_RC=$?
+            echo "HTTP ${HTTP_CODE:-000} (curl=$CURL_RC)"
+            if [ "${HTTP_CODE:-000}" = "200" ] && [ -s /tmp/resp.json ] && head -c 1 /tmp/resp.json | grep -q '{'; then
               break
+            fi
+            if [ "$CURL_RC" -eq 28 ]; then
+              echo "::error::GAS timed out (>70s); not stacking duplicate runs"
+              exit 1
             fi
             sleep $((i * 5))
           done
@@ -65,7 +71,7 @@ jobs:
             exit 1
           fi
 
-          jq -r '.results[] | "\(.source): publish=\(.publish) out=\(.outputPath // "-") reason=\(.reason // "ok/resting") parkedSince=\(.payload.parkedSince // "-")"' /tmp/resp.json
+          jq -r '.results[] | "\(.source): publish=\(.publish) out=\(.outputPath // "-") reason=\(.reason // "resting") parkedSince=\(.payload.parkedSince // "-")"' /tmp/resp.json
 
           CHANGED_PATHS=()
           while IFS= read -r item; do
