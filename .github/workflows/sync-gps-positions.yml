@@ -8,11 +8,11 @@ on:
       source:
         description: 'Data source (local or gas)'
         required: false
-        default: 'local'
+        default: 'gas'
         type: choice
         options:
-          - local
           - gas
+          - local          
 
 permissions:
   contents: write
