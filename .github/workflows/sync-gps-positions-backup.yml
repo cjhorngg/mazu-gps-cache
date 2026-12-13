@@ -1,4 +1,4 @@
-name: Sync GPS Positions
+name: Sync GPS Positions Backup
 
 on:
   schedule:
