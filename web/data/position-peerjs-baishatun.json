@@ -1,1 +1,31 @@
-{"status":"success","updateTime":"2026-12-14 00:34:21","timezone":"Asia/Taipei","mazu":{"lat":24.9435,"lng":121.3741,"heading":null,"speed":null,"address":"237021台灣新北市三峽區大學路131之3號","fixTime":"2026-12-13T16:34:11.132Z","source":"local_docker"},"flag":null,"weather":{"icon":null,"temp":21,"feelsLike":null,"humidity":97,"rain":1.5,"windText":"多雲 風力 1","windLevel":1},"length":0,"info":"","v":"9","stale":false,"flagSuspect":null,"sources":{"mazu":"local_docker","mazuTried":["local_docker"],"flag":null,"flagTried":[],"weather":"cwa_opendata","weatherTried":["cwa_opendata"],"errors":[]},"leadingFlag":null,"parkedSince":"2026-12-14 00:34:11","md5":"1d5d09cbc9a9a3ec8a22c342a9af1bd6"}
+{
+  "schemaVersion": 1,
+  "status": "success",
+  "source": "peerjs_baishatun",
+  "updateTime": "2026-12-13T17:15:36.851Z",
+  "timezone": "Asia/Taipei",
+  "mazu": {
+    "lat": 24.5655,
+    "lng": 121.3741,
+    "heading": null,
+    "speed": null,
+    "address": "H98F+6J 台灣新竹縣尖石鄉玉峰村",
+    "fixTime": "2026-12-13T17:15:05.402Z",
+    "source": "peerjs_baishatun"
+  },
+  "flag": null,
+  "weather": {
+    "temp": 12.6,
+    "rain": 0,
+    "windLevel": 0.9,
+    "windText": null,
+    "feelsLike": null,
+    "humidity": null,
+    "icon": null,
+    "station": "鴛鴦湖",
+    "updated": "2026-12-14 01:15:37"
+  },
+  "additionalInfo": null,
+  "parkedSince": null,
+  "stale": false
+}
