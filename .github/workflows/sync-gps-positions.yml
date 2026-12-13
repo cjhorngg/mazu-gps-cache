@@ -4,6 +4,15 @@ on:
   schedule:
     - cron: '0 0 * * *'
   workflow_dispatch:
+    inputs:
+      source:
+        description: 'Data source (local or gas)'
+        required: false
+        default: 'gas'
+        type: choice
+        options:
+          - local
+          - gas
 
 permissions:
   contents: write
@@ -20,70 +29,101 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Fetch unified positions from GAS
+      - name: Fetch unified positions (${{ inputs.source || 'gas' }})
         id: fetch
         env:
+          SOURCE: ${{ inputs.source || 'gas' }}
+          LOCAL_BASE_URL: ${{ secrets.LOCAL_BASE_URL }}
           GAS_POSITIONS_EXEC_URL: ${{ secrets.GAS_POSITIONS_EXEC_URL }}
           WEB_APP_SECRET: ${{ secrets.WEB_APP_SECRET }}
         run: |
           set -euo pipefail
+          CHANGED_PATHS=()
 
-          if [ -z "$GAS_POSITIONS_EXEC_URL" ] || [ -z "$WEB_APP_SECRET" ]; then
-            echo "::error::Missing GAS_POSITIONS_EXEC_URL or WEB_APP_SECRET secret"
-            exit 1
-          fi
-
-          for i in 1 2 3; do
-            echo "Attempt $i..."
-            rm -f /tmp/resp.json
-            CURL_RC=0
-            HTTP_CODE=$(curl -sSLG --max-time 70 \
-              --data-urlencode "action=buildPositions" \
-              --data-urlencode "key=${WEB_APP_SECRET}" \
-              --data-urlencode "sheetId=1fE4x5KEY-KlBw_nhG4VUY8kIsQ0Sva5WRmj00RwQtBw" \
-              -o /tmp/resp.json -w '%{http_code}' \
-              "$GAS_POSITIONS_EXEC_URL") || CURL_RC=$?
-            echo "HTTP ${HTTP_CODE:-000} (curl=$CURL_RC)"
-            if [ "${HTTP_CODE:-000}" = "200" ] && [ -s /tmp/resp.json ] && head -c 1 /tmp/resp.json | grep -q '{'; then
-              break
-            fi
-            if [ "$CURL_RC" -eq 28 ]; then
-              echo "::error::GAS timed out (>70s); not stacking duplicate runs"
+          if [ "$SOURCE" = "local" ]; then
+            if [ -z "$LOCAL_BASE_URL" ]; then
+              echo "::error::Missing LOCAL_BASE_URL secret (e.g. https://duckdns.org)"
               exit 1
             fi
-            sleep $((i * 5))
-          done
 
-          if [ ! -s /tmp/resp.json ] || grep -qi '<html' /tmp/resp.json || ! jq -e . /tmp/resp.json > /dev/null 2>&1; then
-            echo "::error::Invalid or HTML response from GAS"
-            head -c 500 /tmp/resp.json || true
-            exit 1
-          fi
+            declare -A TARGETS=(
+              ["peer_pos_baishatun"]="web/data/position-peerjs-baishatun.json"
+              ["peer_pos_leadflag"]="web/data/position-peerjs-leadflag.json"
+            )
 
-          if [ "$(jq -r '.status // ""' /tmp/resp.json)" = "forbidden" ]; then
-            echo "::error::GAS rejected key (check WEB_APP_SECRET in repo secrets vs Script Properties)"
-            exit 1
-          fi
+            for KEY in "${!TARGETS[@]}"; do
+              OUT_PATH="${TARGETS[$KEY]}"
+              TMP_FILE="/tmp/${KEY}.json"
+              echo "Fetching $KEY from Local Docker..."
+              HTTP_CODE=$(curl -sSL --max-time 30 -o "$TMP_FILE" -w '%{http_code}' "${LOCAL_BASE_URL}/route-json?cacheKey=${KEY}") || HTTP_CODE="000"
+              echo "$KEY -> HTTP $HTTP_CODE"
 
-          if ! jq -e '.results | type == "array"' /tmp/resp.json > /dev/null; then
-            echo "::error::Missing .results array"
-            cat /tmp/resp.json
-            exit 1
-          fi
+              if [ "$HTTP_CODE" = "200" ] && [ -s "$TMP_FILE" ] && jq -e '.lines[0].points | length > 0' "$TMP_FILE" > /dev/null 2>&1; then
+                mkdir -p "$(dirname "$OUT_PATH")"
+                mv "$TMP_FILE" "$OUT_PATH"
+                CHANGED_PATHS+=("$OUT_PATH")
+              else
+                echo "::warning::Skipping $KEY (HTTP $HTTP_CODE or no points recorded today)"
+              fi
+            done
 
-          jq -r '.results[] | "\(.source): publish=\(.publish) out=\(.outputPath // "-") reason=\(.reason // "resting") parkedSince=\(.payload.parkedSince // "-")"' /tmp/resp.json
-
-          CHANGED_PATHS=()
-          while IFS= read -r item; do
-            OUT_PATH=$(jq -r '.outputPath // ""' <<< "$item")
-            if [[ ! "$OUT_PATH" =~ ^web/data/[A-Za-z0-9._/-]+\.json$ ]] || [[ "$OUT_PATH" == *".."* ]]; then
-              echo "::warning::Skipping unsafe outputPath: $OUT_PATH"
-              continue
+          else
+            if [ -z "$GAS_POSITIONS_EXEC_URL" ] || [ -z "$WEB_APP_SECRET" ]; then
+              echo "::error::Missing GAS_POSITIONS_EXEC_URL or WEB_APP_SECRET secret"
+              exit 1
             fi
-            mkdir -p "$(dirname "$OUT_PATH")"
-            jq '.payload' <<< "$item" > "$OUT_PATH"
-            CHANGED_PATHS+=("$OUT_PATH")
-          done < <(jq -c '.results[] | select(.publish == true and .payload != null)' /tmp/resp.json)
+
+            for i in 1 2 3; do
+              echo "Attempt $i..."
+              rm -f /tmp/resp.json
+              CURL_RC=0
+              HTTP_CODE=$(curl -sSLG --max-time 70 \
+                --data-urlencode "action=buildPositions" \
+                --data-urlencode "key=${WEB_APP_SECRET}" \
+                --data-urlencode "sheetId=1fE4x5KEY-KlBw_nhG4VUY8kIsQ0Sva5WRmj00RwQtBw" \
+                -o /tmp/resp.json -w '%{http_code}' \
+                "$GAS_POSITIONS_EXEC_URL") || CURL_RC=$?
+              echo "HTTP ${HTTP_CODE:-000} (curl=$CURL_RC)"
+              if [ "${HTTP_CODE:-000}" = "200" ] && [ -s /tmp/resp.json ] && head -c 1 /tmp/resp.json | grep -q '{'; then
+                break
+              fi
+              if [ "$CURL_RC" -eq 28 ]; then
+                echo "::error::GAS timed out (>70s); not stacking duplicate runs"
+                exit 1
+              fi
+              sleep $((i * 5))
+            done
+
+            if [ ! -s /tmp/resp.json ] || grep -qi '<html' /tmp/resp.json || ! jq -e . /tmp/resp.json > /dev/null 2>&1; then
+              echo "::error::Invalid or HTML response from GAS"
+              head -c 500 /tmp/resp.json || true
+              exit 1
+            fi
+
+            if [ "$(jq -r '.status // ""' /tmp/resp.json)" = "forbidden" ]; then
+              echo "::error::GAS rejected key (check WEB_APP_SECRET in repo secrets vs Script Properties)"
+              exit 1
+            fi
+
+            if ! jq -e '.results | type == "array"' /tmp/resp.json > /dev/null; then
+              echo "::error::Missing .results array"
+              cat /tmp/resp.json
+              exit 1
+            fi
+
+            jq -r '.results[] | "\(.source): publish=\(.publish) out=\(.outputPath // "-") reason=\(.reason // "resting") parkedSince=\(.payload.parkedSince // "-")"' /tmp/resp.json
+
+            while IFS= read -r item; do
+              OUT_PATH=$(jq -r '.outputPath // ""' <<< "$item")
+              if [[ ! "$OUT_PATH" =~ ^web/data/[A-Za-z0-9._/-]+\.json$ ]] || [[ "$OUT_PATH" == *".."* ]]; then
+                echo "::warning::Skipping unsafe outputPath: $OUT_PATH"
+                continue
+              fi
+              mkdir -p "$(dirname "$OUT_PATH")"
+              jq '.payload' <<< "$item" > "$OUT_PATH"
+              CHANGED_PATHS+=("$OUT_PATH")
+            done < <(jq -c '.results[] | select(.publish == true and .payload != null)' /tmp/resp.json)
+          fi
 
           echo "count=${#CHANGED_PATHS[@]}" >> "$GITHUB_OUTPUT"
           printf '%s\n' "${CHANGED_PATHS[@]}" > /tmp/changed_paths.txt
@@ -96,7 +136,7 @@ jobs:
 
           mapfile -t PATHS < /tmp/changed_paths.txt
           git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@https://github.com"
+          git config user.email "41898282+github-actions[bot]@https://github.com"
           git add -- "${PATHS[@]}"
 
           if git diff --cached --quiet; then
@@ -104,7 +144,7 @@ jobs:
             exit 0
           fi
 
-          git commit -m "Sync GPS positions [skip ci]"
+          git commit -m "Sync GPS positions (${{ inputs.source || 'gas' }}) [skip ci]"
 
           PUSHED=0
           for attempt in 1 2 3; do
