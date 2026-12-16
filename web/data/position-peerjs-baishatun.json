@@ -1,1 +1,31 @@
-{"status":"success","updateTime":"2026-12-16 22:47:19","timezone":"Asia/Taipei","mazu":{"lat":24.9434827,"lng":121.3731626,"heading":null,"speed":null,"address":"23741台灣新北市三峽區","fixTime":"2026-12-16T14:47:08.907Z","source":"local_docker"},"flag":{"lat":24.9433206,"lng":121.3740437,"address":"23741台灣新北市三峽區國際一街15號","fixTime":"2026-12-16T14:46:49.839Z","source":"local_docker"},"weather":{"icon":null,"temp":20,"feelsLike":null,"humidity":91,"rain":0,"windText":"陰 風力 2","windLevel":2},"length":3.46,"info":"","v":"9","stale":false,"flagSuspect":null,"sources":{"mazu":"local_docker","mazuTried":["local_docker"],"flag":"local_docker","flagTried":["local_docker"],"weather":"cwa_opendata","weatherTried":["cwa_opendata"],"errors":[]},"leadingFlag":{"lat":24.9433206,"lng":121.3740437,"address":"23741台灣新北市三峽區國際一街15號","fixTime":"2026-12-16T14:46:49.839Z","source":"local_docker"},"parkedSince":"2026-12-16 22:47:08","md5":"4ddbe61dc25f036d8f736f83f3f811c6"}
+{
+  "schemaVersion": 1,
+  "status": "success",
+  "source": "peerjs_baishatun",
+  "updateTime": "2026-12-16T15:58:50.240Z",
+  "timezone": "Asia/Taipei",
+  "mazu": {
+    "lat": 24.9436,
+    "lng": 121.3741,
+    "heading": null,
+    "speed": null,
+    "address": "237台灣新北市三峽區國際二街21之5號",
+    "fixTime": "2026-12-16T15:57:37.531Z",
+    "source": "peerjs_baishatun"
+  },
+  "flag": null,
+  "weather": {
+    "temp": 20,
+    "rain": 0,
+    "windLevel": 1.6,
+    "windText": null,
+    "feelsLike": null,
+    "humidity": null,
+    "icon": null,
+    "station": "三峽",
+    "updated": "2026-12-16 23:58:51"
+  },
+  "additionalInfo": null,
+  "parkedSince": null,
+  "stale": false
+}
