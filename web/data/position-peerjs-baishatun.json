@@ -2,30 +2,30 @@
   "schemaVersion": 1,
   "status": "success",
   "source": "peerjs_baishatun",
-  "updateTime": "2026-12-16T15:58:50.240Z",
+  "updateTime": "2026-12-16T16:57:33.258Z",
   "timezone": "Asia/Taipei",
   "mazu": {
-    "lat": 24.9436,
-    "lng": 121.3741,
+    "lat": 24.9434612,
+    "lng": 121.374088,
     "heading": null,
     "speed": null,
     "address": "237台灣新北市三峽區國際二街21之5號",
-    "fixTime": "2026-12-16T15:57:37.531Z",
+    "fixTime": "2026-12-16T16:53:53.000Z",
     "source": "peerjs_baishatun"
   },
   "flag": null,
   "weather": {
-    "temp": 20,
+    "temp": 19.8,
     "rain": 0,
-    "windLevel": 1.6,
+    "windLevel": 1,
     "windText": null,
     "feelsLike": null,
     "humidity": null,
     "icon": null,
     "station": "三峽",
-    "updated": "2026-12-16 23:58:51"
+    "updated": "2026-12-17 00:57:34"
   },
   "additionalInfo": null,
-  "parkedSince": null,
+  "parkedSince": "2026-12-16T16:57:33.258Z",
   "stale": false
 }
