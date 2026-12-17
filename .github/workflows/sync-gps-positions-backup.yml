@@ -2,7 +2,7 @@ name: Sync GPS Positions Backup
 
 on:
   schedule:
-    - cron: '0 0 * * *'
+    - cron: '0 0 1 12 *'
   workflow_dispatch:
 
 permissions:
