@@ -12,7 +12,7 @@ on:
         type: choice
         options:
           - gas
-          - local          
+          - local
 
 permissions:
   contents: write
@@ -121,7 +121,7 @@ jobs:
           printf '%s\n' "${CHANGED_PATHS[@]}" > /tmp/changed_paths.txt
           echo "Published files: ${#CHANGED_PATHS[@]}"
 
-      - name: Commit, push, and purge changed paths
+      - name: Commit and push changed paths
         if: steps.fetch.outputs.count != '0'
         run: |
           set -euo pipefail
@@ -154,7 +154,20 @@ jobs:
             exit 1
           fi
 
+      - name: Always purge jsDelivr CDN cache
+        if: always()
+        run: |
+          sleep 3
           PURGE_HOST="purge.jsdelivr.net"
-          for p in "${PATHS[@]}"; do
-            curl -sS --max-time 10 "https://${PURGE_HOST}/gh/${GITHUB_REPOSITORY}@main/${p}" > /dev/null || true
+          ALL_PATHS=(
+            "web/data/position.json"
+            "web/data/position-p2.json"
+            "web/data/position-traccar.json"
+            "web/data/position-baishatun.json"
+            "web/data/position-peerjs-baishatun.json"
+          )
+          for p in "${ALL_PATHS[@]}"; do
+            echo "Purging ${p}..."
+            curl -sS --max-time 10 "https://${PURGE_HOST}/gh/${GITHUB_REPOSITORY}@main/${p}" || true
+            echo ""
           done
