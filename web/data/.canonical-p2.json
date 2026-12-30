@@ -7,7 +7,7 @@
     "heading": null,
     "speed": null,
     "address": "357台灣苗栗縣通霄鎮白東里拱天路8號",
-    "fixTime": "2026-12-29T05:57:43.674Z",
+    "fixTime": "2026-12-30T04:58:55.805Z",
     "source": "path_json"
   },
   "flag": {
@@ -18,12 +18,12 @@
     "source": "s_php_g"
   },
   "weather": {
-    "icon": "d08",
-    "temp": 18,
-    "feelsLike": 17,
-    "humidity": 77,
-    "rain": 80,
-    "windText": "偏北風 3",
+    "icon": "d04",
+    "temp": 21,
+    "feelsLike": 20,
+    "humidity": 84,
+    "rain": 10,
+    "windText": "西北風 3",
     "windLevel": null
   },
   "length": 0,
